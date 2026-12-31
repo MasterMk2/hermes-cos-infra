@@ -68,7 +68,7 @@ Codexの場合: `codex exec --sandbox workspace-write -` 等の
 authorized_keys は **必ず forced command + 制限オプション付き**:
 
 ```text
-command="/home/hermes-worker/hermes-worker/bin/workerctl request",restrict ssh-ed25519 AAAA... hermes-supervisor
+command="/home/hermes-worker/hermes-worker/bin/workerctl request",restrict ecdsa-sha2-nistp384 AAAA... hermes-supervisor
 ```
 
 - `restrict` = port/agent/X11 forwarding等の全面禁止
@@ -84,15 +84,18 @@ Hermes Pi上で `jobs/remote_worker.json` を作成(人間が編集):
   "host": "<worker host/ip>",
   "port": 22,
   "username": "hermes-worker",
-  "ssh_key": "/opt/data/jobs/keys/worker_ed25519"
+  "ssh_key": "/opt/data/jobs/keys/worker_ecdsa384"
 }
 ```
 
 鍵生成(Hermes Pi上、管理鍵とは別物):
 
 ```bash
-ssh-keygen -t ed25519 -f /srv/hermes/hermes-data/jobs/keys/worker_ed25519 -N ""
+ssh-keygen -t ecdsa -b 384 -f /srv/hermes/hermes-data/jobs/keys/worker_ecdsa384 -N ""
 ```
+
+ed25519は使わない(384ビット未満の曲線。NISTは2027-12-31の後は認めず、NSAは今すぐの移行を求めている)。
+両側がOpenSSH 10.7以上なら、耐量子の鍵(`ssh-mldsa87-p384`)に替えられる。
 
 公開鍵をWorkerのauthorized_keysへ(手動、制限オプション付きで)。
 
